@@ -1,0 +1,304 @@
+"use client";
+
+import NodeCard, { type NodeData } from "./NodeCard";
+
+export type Step = "code" | "email" | "done" | "default";
+
+interface JoinCardProps {
+  step: Step;
+  code: string;
+  email: string;
+  username: string;
+  roleName: string;
+  userCard: NodeData;
+  flyingAway: boolean;
+  flyTarget: { x: number; y: number };
+  codeError: string;
+  onCodeChange: (v: string) => void;
+  onEmailChange: (v: string) => void;
+  onCodeSubmit: () => void;
+  onEmailSubmit: () => void;
+  onReset: () => void;
+}
+
+function InputRow({
+  value,
+  type = "text",
+  placeholder,
+  buttonText,
+  onChange,
+  onSubmit,
+}: {
+  value: string;
+  type?: string;
+  placeholder: string;
+  buttonText: string;
+  onChange: (v: string) => void;
+  onSubmit: () => void;
+}) {
+  return (
+    <div className="flex w-full max-w-[427px] items-center justify-center">
+      <div
+        className="flex flex-1 items-center border border-[#e0fe95] bg-[#0d0f10] px-[16px] py-[12px] xs:w-[323px] xs:flex-none"
+      >
+        <input
+          type={type}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          onKeyDown={(e) => e.key === "Enter" && onSubmit()}
+          placeholder={placeholder}
+          className="w-full bg-transparent text-[16px] leading-normal text-[#e3ff94] placeholder-[#e3ff94]/50 outline-none"
+          style={{
+            fontFamily: "'VT323', monospace",
+            fontFeatureSettings: "'lnum' 1, 'tnum' 1",
+          }}
+        />
+      </div>
+      <button
+        onClick={onSubmit}
+        className="shrink-0 whitespace-nowrap px-[23px] py-[12px] text-[16px] leading-normal font-normal text-[#181a1a] transition-all hover:brightness-110"
+        style={{
+          fontFamily: "'VT323', monospace",
+          fontFeatureSettings: "'lnum' 1, 'tnum' 1",
+          backgroundImage:
+            "linear-gradient(91.3deg, #7053F3 0.43%, #76BAB2 43.75%, #E3FF94 94.77%)",
+        }}
+      >
+        {buttonText}
+      </button>
+    </div>
+  );
+}
+
+export default function JoinCard({
+  step,
+  code,
+  email,
+  username,
+  roleName,
+  userCard,
+  flyingAway,
+  flyTarget,
+  codeError,
+  onCodeChange,
+  onEmailChange,
+  onCodeSubmit,
+  onEmailSubmit,
+  onReset,
+}: JoinCardProps) {
+  const isCardVisible =
+    (step === "email" || step === "done") && !flyingAway;
+  const isFlyingCard = flyingAway;
+
+  return (
+    <>
+      {/* Centered user card overlay */}
+      {(isCardVisible || isFlyingCard) && (
+        <div className="pointer-events-none fixed inset-0 z-[15] flex items-center justify-center px-4">
+          <div
+            className={`flex flex-col items-center gap-0 ${
+              isFlyingCard ? "animate-fly-to-bg" : "animate-fade-in-up"
+            }`}
+            style={
+              isFlyingCard
+                ? ({
+                    "--fly-x": `${flyTarget.x}px`,
+                    "--fly-y": `${flyTarget.y}px`,
+                  } as React.CSSProperties)
+                : undefined
+            }
+          >
+            {/* Speech bubble */}
+            <div className="relative mb-0">
+              <div className="relative">
+                <div className="absolute -left-[3px] -top-[3px] h-1.5 w-1.5 bg-white" />
+                <div className="absolute -right-[3px] -top-[3px] h-1.5 w-1.5 bg-white" />
+                <div className="absolute -bottom-[3px] -left-[3px] h-1.5 w-1.5 bg-white" />
+                <div className="absolute -bottom-[3px] -right-[3px] h-1.5 w-1.5 bg-white" />
+                <div className="border border-white/40 bg-[#555]/80 px-6 py-2 backdrop-blur-sm xs:px-10 xs:py-2.5">
+                  <span
+                    className="text-sm text-white xs:text-base"
+                    style={{ fontFamily: "'VT323', monospace" }}
+                  >
+                    Welcome join!
+                  </span>
+                </div>
+              </div>
+              <div className="mx-auto h-0 w-0 border-l-[8px] border-r-[8px] border-t-[10px] border-l-transparent border-r-transparent border-t-[#555]/80" />
+            </div>
+
+            {/* User card with glow */}
+            <div className="relative">
+              <div
+                className="absolute -inset-16 rounded-full opacity-70 xs:-inset-24"
+                style={{
+                  background:
+                    "radial-gradient(circle, rgba(190,212,125,0.35) 0%, rgba(190,212,125,0) 70%)",
+                }}
+              />
+              <div className="relative">
+                <NodeCard node={userCard} />
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Bottom panel */}
+      <div className="relative z-10 mx-auto w-full max-w-[1005px] px-0">
+        {!flyingAway && (
+          <div
+            className={`w-full border px-4 py-6 backdrop-blur-[9px] transition-all duration-500 xs:px-6 xs:py-8 ${
+              step === "done"
+                ? "border-[#bed47d] bg-[rgba(190,212,125,0.1)]"
+                : "border-white/50 bg-[rgba(0,0,0,0.5)]"
+            }`}
+          >
+            <div className="mx-auto flex max-w-[957px] flex-col items-center gap-3 xs:gap-[19px]">
+              {step === "code" && (
+                <>
+                  <h1
+                    className="text-center text-[28px] leading-normal text-white xs:text-[32px] md:text-[40px]"
+                    style={{ fontFamily: "'Jersey 15', sans-serif" }}
+                  >
+                    Join the Waitlist!!
+                  </h1>
+                  <p
+                    className="max-w-[469px] px-2 text-center text-sm leading-normal text-[#a7a7a7] xs:px-0 xs:text-base"
+                    style={{ fontFamily: "'VT323', monospace" }}
+                  >
+                    Dexless AI is rewriting the rules of on-chain execution. The
+                    waitlist is now open, but entry is strictly by invite only.
+                  </p>
+                  <div className="flex w-full flex-col items-center gap-2">
+                    <InputRow
+                      value={code}
+                      placeholder="Enter Code..."
+                      buttonText="Let's GO!"
+                      onChange={onCodeChange}
+                      onSubmit={onCodeSubmit}
+                    />
+                    {codeError && (
+                      <span
+                        className="text-sm text-red-400"
+                        style={{ fontFamily: "'VT323', monospace" }}
+                      >
+                        {codeError}
+                      </span>
+                    )}
+                  </div>
+                  <p
+                    className="text-center text-xs text-[#4a4a4a] underline xs:text-sm"
+                    style={{ fontFamily: "'VT323', monospace" }}
+                  >
+                    Intellectual Property Statement
+                  </p>
+                </>
+              )}
+
+              {step === "email" && (
+                <>
+                  <h1
+                    className="text-center text-[24px] leading-normal text-[#bed47d] xs:text-[32px] md:text-[40px]"
+                    style={{ fontFamily: "'Jersey 15', sans-serif" }}
+                  >
+                    Hello, {roleName}, Welcome join!
+                  </h1>
+                  <p
+                    className="max-w-[469px] px-2 text-center text-sm leading-normal text-[#a7a7a7] xs:px-0 xs:text-base"
+                    style={{ fontFamily: "'VT323', monospace" }}
+                  >
+                    Hello, {roleName}, welcome to the fold! Please leave your
+                    email address below, and we&apos;ll send an early-access
+                    invitation to your inbox as soon as we launch.
+                  </p>
+                  <InputRow
+                    value={email}
+                    type="email"
+                    placeholder="Enter Email..."
+                    buttonText="Done!"
+                    onChange={onEmailChange}
+                    onSubmit={onEmailSubmit}
+                  />
+                  <p
+                    className="text-center text-xs text-[#4a4a4a] underline xs:text-sm"
+                    style={{ fontFamily: "'VT323', monospace" }}
+                  >
+                    Intellectual Property Statement
+                  </p>
+                </>
+              )}
+
+              {step === "done" && (
+                <>
+                  <h1
+                    className="text-center text-[24px] leading-normal text-[#bed47d] xs:text-[32px] md:text-[40px]"
+                    style={{ fontFamily: "'Jersey 15', sans-serif" }}
+                  >
+                    Welcome aboard, {roleName}!
+                  </h1>
+                  <p
+                    className="max-w-[469px] px-2 text-center text-sm leading-normal text-[#a7a7a7] xs:px-0 xs:text-base"
+                    style={{ fontFamily: "'VT323', monospace" }}
+                  >
+                    Mission Update: You are now officially in the queue for
+                    early access. We&apos;ll beam the invite to your inbox
+                    shortly
+                  </p>
+                </>
+              )}
+
+              {step === "default" && (
+                <>
+                  <h1
+                    className="text-center text-[28px] leading-normal text-white xs:text-[32px] md:text-[40px]"
+                    style={{ fontFamily: "'Jersey 15', sans-serif" }}
+                  >
+                    Join the Waitlist!!
+                  </h1>
+                  <p
+                    className="max-w-[469px] px-2 text-center text-sm leading-normal text-[#a7a7a7] xs:px-0 xs:text-base"
+                    style={{ fontFamily: "'VT323', monospace" }}
+                  >
+                    Dexless AI is rewriting the rules of on-chain execution.
+                    The waitlist is now open, but entry is strictly by invite
+                    only.
+                  </p>
+                  <div className="flex w-full flex-col items-center gap-2">
+                    <InputRow
+                      value={code}
+                      placeholder="Enter Code..."
+                      buttonText="Let's GO!"
+                      onChange={onCodeChange}
+                      onSubmit={() => {
+                        if (code.trim()) {
+                          onCodeSubmit();
+                        } else {
+                          onReset();
+                        }
+                      }}
+                    />
+                    {codeError && (
+                      <span
+                        className="text-sm text-red-400"
+                        style={{ fontFamily: "'VT323', monospace" }}
+                      >
+                        {codeError}
+                      </span>
+                    )}
+                  </div>
+                  <p
+                    className="text-center text-xs text-[#4a4a4a] underline xs:text-sm"
+                    style={{ fontFamily: "'VT323', monospace" }}
+                  >
+                    Intellectual Property Statement
+                  </p>
+                </>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+    </>
+  );
+}
