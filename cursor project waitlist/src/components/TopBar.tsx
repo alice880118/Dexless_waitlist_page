@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useClickSound } from "@/lib/useClickSound";
 
 const stats = [
   { label: "TOTAL_WAITLIS", value: "12.4M" },
@@ -15,9 +16,11 @@ export default function TopBar({
 }) {
   const [message, setMessage] = useState("");
   const [sent, setSent] = useState(false);
+  const playClick = useClickSound();
 
   const handleSend = () => {
     if (message.trim()) {
+      playClick();
       onSend?.(message.trim());
       setSent(true);
       setTimeout(() => setSent(false), 2000);

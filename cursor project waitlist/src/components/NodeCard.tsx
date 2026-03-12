@@ -132,6 +132,15 @@ const STYLE_CONFIG: Record<
   },
 };
 
+export const GLOW_COLORS: Record<CardStyle, string> = {
+  "green-dark": "139,195,74",
+  "yellow-light": "200,216,74",
+  "gray-dark": "138,155,174",
+  "blue-light": "122,171,219",
+  "indigo-dark": "106,122,255",
+  "purple-bright": "138,74,255",
+};
+
 export default function NodeCard({
   node,
   className = "",

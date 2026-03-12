@@ -107,11 +107,47 @@ export default function WaitlistPage() {
   const [flyingAway, setFlyingAway] = useState(false);
   const [flyTarget, setFlyTarget] = useState({ x: 0, y: 0 });
   const [codeError, setCodeError] = useState("");
+  const [panelReappeared, setPanelReappeared] = useState(false);
 
   const showBackground = step === "code" || step === "default";
 
   const dragThrottle = useRef(0);
   const containerRef = useRef<HTMLDivElement>(null);
+
+  const bgMusicRef = useRef<HTMLAudioElement | null>(null);
+  const bgMusicStarted = useRef(false);
+  const cardFlySoundRef = useRef<HTMLAudioElement | null>(null);
+  const notifPingRef = useRef<HTMLAudioElement | null>(null);
+
+  const startBgMusic = useCallback(() => {
+    if (bgMusicStarted.current) return;
+    bgMusicStarted.current = true;
+    const audio = new Audio("/game-bg.mp3");
+    audio.loop = true;
+    audio.volume = 0.3;
+    audio.play().catch(() => {});
+    bgMusicRef.current = audio;
+  }, []);
+
+  const playCardFlySound = useCallback(() => {
+    if (!cardFlySoundRef.current) {
+      cardFlySoundRef.current = new Audio("/card-fly-sound.mp3");
+      cardFlySoundRef.current.volume = 0.6;
+    }
+    const a = cardFlySoundRef.current;
+    a.currentTime = 0;
+    a.play().catch(() => {});
+  }, []);
+
+  const playNotifPing = useCallback(() => {
+    if (!notifPingRef.current) {
+      notifPingRef.current = new Audio("/notification-ping.mp3");
+      notifPingRef.current.volume = 0.5;
+    }
+    const a = notifPingRef.current;
+    a.currentTime = 0;
+    a.play().catch(() => {});
+  }, []);
 
   useEffect(() => {
     const initial = Array.from({ length: 10 }, (_, i) =>
@@ -262,6 +298,7 @@ export default function WaitlistPage() {
 
   const handleCodeSubmit = useCallback(async () => {
     if (!code.trim()) return;
+    startBgMusic();
     setCodeError("");
 
     try {
@@ -285,6 +322,7 @@ export default function WaitlistPage() {
 
         setRandomReveal(null);
         setClickedCard(null);
+        playNotifPing();
         setStep("email");
       } else {
         setCodeError(data.message || "Invalid Code");
@@ -292,7 +330,7 @@ export default function WaitlistPage() {
     } catch {
       setCodeError("Network error, please try again");
     }
-  }, [code]);
+  }, [code, startBgMusic, playNotifPing]);
 
   const handleEmailSubmit = useCallback(async () => {
     if (!email.trim()) return;
@@ -307,6 +345,7 @@ export default function WaitlistPage() {
       // silently continue
     }
 
+    playNotifPing();
     setStep("done");
 
     setTimeout(() => {
@@ -314,11 +353,18 @@ export default function WaitlistPage() {
       const targetY = -(window.innerHeight * 0.2 + Math.random() * 150);
       setFlyTarget({ x: targetX, y: targetY });
       setFlyingAway(true);
+      playCardFlySound();
 
+      setPanelReappeared(true);
+      playNotifPing();
       setStep("default");
       setCode("");
       setEmail("");
       setCodeError("");
+
+      setTimeout(() => {
+        setPanelReappeared(false);
+      }, 1000);
 
       setTimeout(() => {
         const newBgNode: NodeData = {
@@ -332,7 +378,7 @@ export default function WaitlistPage() {
         setFlyingAway(false);
       }, 1800);
     }, 2000);
-  }, [email, username, userCard]);
+  }, [email, username, userCard, playNotifPing, playCardFlySound]);
 
   const handleReset = useCallback(() => {
     setStep("code");
@@ -352,8 +398,8 @@ export default function WaitlistPage() {
         handleGridHover(e);
         handleDragMove(e);
       }}
-      onClick={handleGridClick}
-      onMouseDown={handleDragStart}
+      onClick={(e) => { startBgMusic(); handleGridClick(e); }}
+      onMouseDown={(e) => { startBgMusic(); handleDragStart(); }}
       onMouseUp={handleDragEnd}
       onMouseLeave={handleDragEnd}
     >
@@ -568,6 +614,7 @@ export default function WaitlistPage() {
           flyingAway={flyingAway}
           flyTarget={flyTarget}
           codeError={codeError}
+          panelReappeared={panelReappeared}
           onCodeChange={(v) => {
             setCode(v);
             setCodeError("");
